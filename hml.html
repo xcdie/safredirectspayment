@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - M-Pesa Payment</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            text-align: center;
+        }
+        
+        .mpesa-logo {
+            width: 100px;
+            margin-bottom: 20px;
+        }
+        
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        #status {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/M-PESA_LOGO-01.svg" alt="M-Pesa" class="mpesa-logo">
+
+        <h3>Confirm Payment</h3>
+        <p>Total: <strong>KES 100</strong></p>
+
+        <input type="text" id="phone" placeholder="2547XXXXXXXX" value="254">
+        <button onclick="pay()">Pay Now</button>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        async function pay() {
+            const phone = document.getElementById('phone').value;
+            const statusDiv = document.getElementById('status');
+            const btn = document.querySelector('button');
+
+            if (phone.length < 10) {
+                alert("Please enter a valid phone number");
+                return;
+            }
+
+            statusDiv.innerText = "Check your phone for the M-Pesa PIN prompt...";
+            statusDiv.style.color = "blue";
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            try {
+                const response = await fetch('/pay', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        phone: phone,
+                        amount: "1" // Hardcoded for testing. In production, pass dynamic amount.
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ResponseCode === "0") {
+                    statusDiv.innerText = "Request sent! Please enter your PIN.";
+                    statusDiv.style.color = "green";
+                } else {
+                    statusDiv.innerText = "Error: " + (data.errorMessage || "Request failed");
+                    statusDiv.style.color = "red";
+                    btn.disabled = false;
+                    btn.innerText = "Pay Now";
+                }
+            } catch (error) {
+                console.error(error);
+                statusDiv.innerText = "Connection error.";
+                btn.disabled = false;
+                btn.innerText = "Pay Now";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
