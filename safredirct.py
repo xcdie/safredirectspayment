@@ -6,12 +6,12 @@ from flask import Flask, request, jsonify, render_template
 
 app = Flask(__name__)
 
-# --- CONFIGURATION (Replace with your Daraja Sandbox Credentials) ---
-CONSUMER_KEY = 'YOUR_CONSUMER_KEY'
-CONSUMER_SECRET = 'YOUR_CONSUMER_SECRET'
-BUSINESS_SHORTCODE = '174379'  # Default Sandbox Paybill
-PASSKEY = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919'  # Default Sandbox Passkey
-# IMPORTANT: This URL must be live and accessible via the internet (Use Ngrok for local testing)
+
+CONSUMER_KEY = ''
+CONSUMER_SECRET = ''
+BUSINESS_SHORTCODE = '174379'
+PASSKEY = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919'  
+
 CALLBACK_URL = 'https://your-domain.com/callback'
 
 
@@ -43,7 +43,7 @@ def index():
 def initiate_stk_push():
     """Trigger the M-Pesa Prompt on the user's phone"""
     data = request.json
-    phone_number = data.get('phone')  # Must be format 2547XXXXXXXX
+    phone_number = data.get('phone')  
     amount = data.get('amount')
 
     access_token = get_access_token()
@@ -67,7 +67,7 @@ def initiate_stk_push():
         "PartyB": BUSINESS_SHORTCODE,
         "PhoneNumber": phone_number,
         "CallBackURL": CALLBACK_URL,
-        "AccountReference": "Order123",  # Can be Order ID
+        "AccountReference": "Order123",
         "TransactionDesc": "Payment for Online Order"
     }
 
@@ -82,7 +82,7 @@ def initiate_stk_push():
 def mpesa_callback():
     """Safaricom sends the result of the transaction here"""
     data = request.json
-    # Log this data to your database to mark the order as 'Paid'
+
     print("CALLBACK RECEIVED:", data)
     return "OK"
 
